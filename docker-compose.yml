@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  onlyoffice-documentserver:
+    container_name: onlyoffice-docs-plugins
+    image: onlyoffice/documentserver:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      # Disable JWT authentication for development
+      - JWT_ENABLED=false
+      - JWT_SECRET=
+      # Enable plugins
+      - PLUGINS_ENABLED=true
+      # Disable caching for development
+      - NGINX_WORKER_PROCESSES=1
+      - NGINX_WORKER_CONNECTIONS=1024
+      # Allow private IP access for development
+      - ALLOW_PRIVATE_IP_ADDRESS=true
+      - ALLOW_META_IP_ADDRESS=true
+    volumes:
+      # Mount plugins directory to make them available in OnlyOffice (removed :ro for development)
+      - ./server/public/plugins:/var/www/onlyoffice/documentserver/sdkjs-plugins
+      # Optional: Persist document server data
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_log:/var/log/onlyoffice
+      - onlyoffice_lib:/var/lib/onlyoffice
+      # Optional: Custom fonts
+      - onlyoffice_fonts:/usr/share/fonts/truetype/custom
+    networks:
+      - onlyoffice-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  onlyoffice_data:
+  onlyoffice_log:
+  onlyoffice_lib:
+  onlyoffice_fonts:
+
+networks:
+  onlyoffice-network:
+    driver: bridge

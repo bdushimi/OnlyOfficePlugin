@@ -1,0 +1,16 @@
+{
+  "name": "onlyoffice-demo",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "setup": "npm install",
+    "dev": "concurrently -n server,client,watcher -c blue,green,red \"npm run -w server dev\" \"npm run -w client dev\"",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "8.2.2"
+  }
+} 

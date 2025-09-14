@@ -1,0 +1,27 @@
+{
+	"name" : "Insert Variable (Internal)",
+	"guid" : "asc.{insert-variable-internal}",
+	"version" : "1.0.0",
+	"baseUrl": "",
+	"variations" : [
+		{
+			"description": "Insert predefined variables (Internal Plugin)",
+			"url": "index.html",
+			"icons": [ "icon.png", "icon@2x.png" ],
+			"isViewer": false,
+			"EditorsSupport": [ "word" ],
+			"initDataType": "none",
+			"isVisual": true,
+			"isModal": true,
+			"isInsideMode": false,
+			"isUpdateOleOnResize": false,
+			"initOnSelectionChanged": false,
+			"buttons": [
+				{
+					"text": "Insert Variables",
+					"primary": true
+				}
+			]
+		}
+	]
+}

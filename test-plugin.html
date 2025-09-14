@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Plugin Test</title>
+</head>
+<body>
+    <h1>Plugin Test</h1>
+    <button onclick="testPlugin()">Test Plugin Access</button>
+    <div id="result"></div>
+    
+    <script>
+        async function testPlugin() {
+            const resultDiv = document.getElementById('result');
+            try {
+                const response = await fetch('http://localhost:4000/plugins/helloworld/config.json');
+                if (response.ok) {
+                    const config = await response.json();
+                    resultDiv.innerHTML = '<p style="color: green;">✅ Plugin config loaded successfully!</p><pre>' + JSON.stringify(config, null, 2) + '</pre>';
+                } else {
+                    resultDiv.innerHTML = '<p style="color: red;">❌ Plugin config failed to load: ' + response.status + '</p>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p style="color: red;">❌ Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>
