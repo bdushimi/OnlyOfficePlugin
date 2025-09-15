@@ -16,6 +16,69 @@ const __dirnameSafe = path.dirname(__filename);
 app.use('/plugins', express.static(path.join(__dirnameSafe, '../public/plugins')));
 
 const PORT = 4000;
+
+// Variables database simulation (in production, this would be from a real database)
+interface Variable {
+	id: string;
+	key: string;
+	label: string;
+	description?: string;
+	category: string;
+	icon: string;
+}
+
+// Sample variables - in production this would come from your database
+const VARIABLES: Variable[] = [
+	// Student Information
+	{ id: '1', key: '{{student_names}}', label: 'Student Names', description: 'Full name of the student', category: 'student', icon: '👤' },
+	{ id: '2', key: '{{student_first_name}}', label: 'Student First Name', description: 'First name only', category: 'student', icon: '👤' },
+	{ id: '3', key: '{{student_last_name}}', label: 'Student Last Name', description: 'Last name only', category: 'student', icon: '👤' },
+	{ id: '4', key: '{{student_class}}', label: 'Student Class', description: 'Class or grade level', category: 'student', icon: '🎓' },
+	{ id: '5', key: '{{student_id}}', label: 'Student ID', description: 'Unique student identifier', category: 'student', icon: '🆔' },
+	{ id: '6', key: '{{student_email}}', label: 'Student Email', description: 'Student email address', category: 'student', icon: '📧' },
+	{ id: '7', key: '{{student_phone}}', label: 'Student Phone', description: 'Student phone number', category: 'student', icon: '📞' },
+	{ id: '8', key: '{{student_address}}', label: 'Student Address', description: 'Student home address', category: 'student', icon: '🏠' },
+	{ id: '9', key: '{{student_age}}', label: 'Student Age', description: 'Age of the student', category: 'student', icon: '🎂' },
+	{ id: '10', key: '{{student_gender}}', label: 'Student Gender', description: 'Gender of the student', category: 'student', icon: '⚧' },
+	
+	// Document Information
+	{ id: '11', key: '{{book_title}}', label: 'Book Title', description: 'Title of the book or document', category: 'document', icon: '📚' },
+	{ id: '12', key: '{{book_author}}', label: 'Book Author', description: 'Author of the book', category: 'document', icon: '✍️' },
+	{ id: '13', key: '{{book_isbn}}', label: 'Book ISBN', description: 'ISBN number of the book', category: 'document', icon: '🔢' },
+	{ id: '14', key: '{{barcode}}', label: 'Barcode', description: 'Document or book barcode', category: 'document', icon: '⚡' },
+	{ id: '15', key: '{{school_name}}', label: 'School Name', description: 'Name of the educational institution', category: 'document', icon: '🏫' },
+	{ id: '16', key: '{{teacher_name}}', label: 'Teacher Name', description: 'Name of the teacher or instructor', category: 'document', icon: '👨‍🏫' },
+	{ id: '17', key: '{{course_name}}', label: 'Course Name', description: 'Name of the course or subject', category: 'document', icon: '📖' },
+	{ id: '18', key: '{{semester}}', label: 'Semester', description: 'Current semester or term', category: 'document', icon: '📅' },
+	{ id: '19', key: '{{academic_year}}', label: 'Academic Year', description: 'Current academic year', category: 'document', icon: '🗓️' },
+	{ id: '20', key: '{{document_title}}', label: 'Document Title', description: 'Title of the current document', category: 'document', icon: '📄' },
+	
+	// System Information
+	{ id: '21', key: '{{current_date}}', label: 'Current Date', description: 'Today\'s date', category: 'system', icon: '📅' },
+	{ id: '22', key: '{{current_time}}', label: 'Current Time', description: 'Current time', category: 'system', icon: '🕒' },
+	{ id: '23', key: '{{timestamp}}', label: 'Timestamp', description: 'Full date and time timestamp', category: 'system', icon: '⏰' },
+	{ id: '24', key: '{{current_year}}', label: 'Current Year', description: 'Current year', category: 'system', icon: '📆' },
+	{ id: '25', key: '{{current_month}}', label: 'Current Month', description: 'Current month', category: 'system', icon: '📆' },
+	{ id: '26', key: '{{current_day}}', label: 'Current Day', description: 'Current day of month', category: 'system', icon: '📆' },
+	{ id: '27', key: '{{user_name}}', label: 'User Name', description: 'Name of the current user', category: 'system', icon: '👤' },
+	{ id: '28', key: '{{user_email}}', label: 'User Email', description: 'Email of the current user', category: 'system', icon: '📧' },
+	{ id: '29', key: '{{page_number}}', label: 'Page Number', description: 'Current page number', category: 'system', icon: '📄' },
+	{ id: '30', key: '{{total_pages}}', label: 'Total Pages', description: 'Total number of pages', category: 'system', icon: '📄' },
+	
+	// Contact Information
+	{ id: '31', key: '{{parent_name}}', label: 'Parent Name', description: 'Name of parent or guardian', category: 'contact', icon: '👨‍👩‍👧‍👦' },
+	{ id: '32', key: '{{parent_email}}', label: 'Parent Email', description: 'Parent email address', category: 'contact', icon: '📧' },
+	{ id: '33', key: '{{parent_phone}}', label: 'Parent Phone', description: 'Parent phone number', category: 'contact', icon: '📞' },
+	{ id: '34', key: '{{emergency_contact}}', label: 'Emergency Contact', description: 'Emergency contact person', category: 'contact', icon: '🚨' },
+	{ id: '35', key: '{{emergency_phone}}', label: 'Emergency Phone', description: 'Emergency contact phone', category: 'contact', icon: '📞' },
+	
+	// Financial Information
+	{ id: '36', key: '{{tuition_fee}}', label: 'Tuition Fee', description: 'Student tuition fee amount', category: 'financial', icon: '💰' },
+	{ id: '37', key: '{{payment_due_date}}', label: 'Payment Due Date', description: 'Next payment due date', category: 'financial', icon: '📅' },
+	{ id: '38', key: '{{balance_due}}', label: 'Balance Due', description: 'Outstanding balance amount', category: 'financial', icon: '💳' },
+	{ id: '39', key: '{{payment_status}}', label: 'Payment Status', description: 'Current payment status', category: 'financial', icon: '✅' },
+	{ id: '40', key: '{{scholarship_amount}}', label: 'Scholarship Amount', description: 'Scholarship or discount amount', category: 'financial', icon: '🎓' }
+];
 // OnlyOffice Cloud API configuration
 const ONLYOFFICE_CLOUD_API_URL = process.env.ONLYOFFICE_CLOUD_API_URL || 'https://api.onlyoffice.com';
 const ONLYOFFICE_CLOUD_APP_ID = process.env.ONLYOFFICE_CLOUD_APP_ID || '';
@@ -39,6 +102,83 @@ app.get('/api/health', (_req: Request, res: Response) => {
 		hasCredentials: !!(ONLYOFFICE_CLOUD_APP_ID && ONLYOFFICE_CLOUD_APP_SECRET),
 		externalBase: EXTERNAL_BASE_URL 
 	});
+});
+
+// Variables API endpoints
+app.get('/api/variables', (req: Request, res: Response) => {
+	const { search, category, limit } = req.query as { search?: string; category?: string; limit?: string };
+	
+	let filteredVariables = VARIABLES;
+	
+	// Filter by category if specified
+	if (category && typeof category === 'string') {
+		filteredVariables = filteredVariables.filter(v => v.category === category);
+	}
+	
+	// Search functionality - searches in key, label, and description
+	if (search && typeof search === 'string') {
+		const searchLower = search.toLowerCase();
+		filteredVariables = filteredVariables.filter(v => 
+			v.key.toLowerCase().includes(searchLower) ||
+			v.label.toLowerCase().includes(searchLower) ||
+			(v.description && v.description.toLowerCase().includes(searchLower))
+		);
+	}
+	
+	// Limit results if specified
+	if (limit && typeof limit === 'string') {
+		const limitNum = parseInt(limit, 10);
+		if (!isNaN(limitNum) && limitNum > 0) {
+			filteredVariables = filteredVariables.slice(0, limitNum);
+		}
+	}
+	
+	res.json({
+		variables: filteredVariables,
+		total: filteredVariables.length,
+		categories: [...new Set(VARIABLES.map(v => v.category))]
+	});
+});
+
+// Get variables by category
+app.get('/api/variables/categories', (_req: Request, res: Response) => {
+	const categories = [...new Set(VARIABLES.map(v => v.category))];
+	const categorizedVariables = categories.reduce((acc, category) => {
+		acc[category] = VARIABLES.filter(v => v.category === category);
+		return acc;
+	}, {} as Record<string, Variable[]>);
+	
+	res.json({
+		categories: categorizedVariables,
+		categoryList: categories
+	});
+});
+
+// Search suggestions endpoint
+app.get('/api/variables/suggestions', (req: Request, res: Response) => {
+	const { q } = req.query as { q?: string };
+	
+	if (!q || typeof q !== 'string' || q.length < 2) {
+		return res.json({ suggestions: [] });
+	}
+	
+	const searchLower = q.toLowerCase();
+	const suggestions = VARIABLES
+		.filter(v => 
+			v.key.toLowerCase().includes(searchLower) ||
+			v.label.toLowerCase().includes(searchLower) ||
+			(v.description && v.description.toLowerCase().includes(searchLower))
+		)
+		.slice(0, 10) // Limit to 10 suggestions
+		.map(v => ({
+			id: v.id,
+			key: v.key,
+			label: v.label,
+			category: v.category,
+			icon: v.icon
+		}));
+	
+	res.json({ suggestions });
 });
 
 // List templates

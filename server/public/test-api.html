@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <div id="result"></div>
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                console.log('Testing API...');
+                const response = await fetch('https://6063d731b6c8.ngrok-free.app/api/variables/categories', {
+                    headers: {
+                        'ngrok-skip-browser-warning': 'true',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                const responseText = await response.text();
+                console.log('Raw response length:', responseText.length);
+                console.log('Raw response first 200 chars:', responseText.substring(0, 200));
+                
+                if (responseText.includes('<!DOCTYPE html>')) {
+                    resultDiv.innerHTML = '<h3>Error: Got HTML instead of JSON</h3><pre>' + responseText.substring(0, 500) + '</pre>';
+                } else {
+                    const data = JSON.parse(responseText);
+                    resultDiv.innerHTML = '<h3>Success!</h3><pre>' + JSON.stringify(data, null, 2).substring(0, 500) + '</pre>';
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = '<h3>Error:</h3><pre>' + error.message + '</pre>';
+            }
+        }
+        
+        testAPI();
+    </script>
+</body>
+</html>

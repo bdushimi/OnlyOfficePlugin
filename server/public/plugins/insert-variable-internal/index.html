@@ -84,6 +84,18 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 4px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .category:hover {
+            background-color: #f8f9fa;
         }
         
         .status {
@@ -101,22 +113,184 @@
             color: #155724;
             border-left-color: #28a745;
         }
+        
+        .search-container {
+            position: relative;
+            margin-top: 12px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #dc3545;
+            box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.1);
+        }
+        
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .search-suggestions.show {
+            display: block;
+        }
+        
+        .suggestion-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f4;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .suggestion-icon {
+            font-size: 14px;
+        }
+        
+        .suggestion-text {
+            flex: 1;
+        }
+        
+        .suggestion-key {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .suggestion-label {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 16px 0 8px 0;
+        }
+        
+        .category-count {
+            font-size: 10px;
+            background: #e9ecef;
+            color: #6c757d;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+        
+        .category-toggle {
+            font-size: 12px;
+            margin-left: 8px;
+            transition: transform 0.2s ease;
+        }
+        
+        .category-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .variable-grid.collapsed {
+            display: none;
+        }
+        
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1 class="title">Insert Variables (Internal)</h1>
-        <p class="subtitle">Click any variable to insert it at cursor position</p>
+        <h1 class="title">Insert Variables</h1>
+        <p class="subtitle">Search and click variables to insert at cursor</p>
+        
+        <div class="search-container">
+            <input 
+                type="text" 
+                id="searchInput" 
+                class="search-input" 
+                placeholder="Search variables..."
+                autocomplete="off"
+            />
+            <div id="searchSuggestions" class="search-suggestions"></div>
+        </div>
     </div>
     
-    <div class="category">Student Information</div>
-    <div id="studentVars" class="variable-grid"></div>
-    
-    <div class="category">Document Information</div>
-    <div id="documentVars" class="variable-grid"></div>
-    
-    <div class="category">System Information</div>
-    <div id="systemVars" class="variable-grid"></div>
+    <div id="variablesContainer" class="variables-container">
+        <div class="category" data-category="student">
+            <div class="category-title">
+                <span>Student Information</span>
+                <span class="category-toggle">▼</span>
+            </div>
+            <span class="category-count" id="studentCount">0</span>
+        </div>
+        <div id="studentVars" class="variable-grid"></div>
+        
+        <div class="category" data-category="document">
+            <div class="category-title">
+                <span>Document Information</span>
+                <span class="category-toggle">▼</span>
+            </div>
+            <span class="category-count" id="documentCount">0</span>
+        </div>
+        <div id="documentVars" class="variable-grid"></div>
+        
+        <div class="category" data-category="system">
+            <div class="category-title">
+                <span>System Information</span>
+                <span class="category-toggle">▼</span>
+            </div>
+            <span class="category-count" id="systemCount">0</span>
+        </div>
+        <div id="systemVars" class="variable-grid"></div>
+        
+        <div class="category" data-category="contact">
+            <div class="category-title">
+                <span>Contact Information</span>
+                <span class="category-toggle">▼</span>
+            </div>
+            <span class="category-count" id="contactCount">0</span>
+        </div>
+        <div id="contactVars" class="variable-grid"></div>
+        
+        <div class="category" data-category="financial">
+            <div class="category-title">
+                <span>Financial Information</span>
+                <span class="category-toggle">▼</span>
+            </div>
+            <span class="category-count" id="financialCount">0</span>
+        </div>
+        <div id="financialVars" class="variable-grid"></div>
+    </div>
     
     <div id="status" class="status">Loading...</div>
 
@@ -124,34 +298,13 @@
         (function() {
             'use strict';
             
-            // Variable categories
-            const VARIABLE_CATEGORIES = {
-                student: {
-                    containerId: 'studentVars',
-                    variables: [
-                        { key: '{{student_names}}', label: 'Student Names', icon: '👤' },
-                        { key: '{{student_class}}', label: 'Student Class', icon: '🎓' },
-                        { key: '{{student_id}}', label: 'Student ID', icon: '🆔' }
-                    ]
-                },
-                document: {
-                    containerId: 'documentVars',
-                    variables: [
-                        { key: '{{book_title}}', label: 'Book Title', icon: '📚' },
-                        { key: '{{barcode}}', label: 'Barcode', icon: '⚡' },
-                        { key: '{{school_name}}', label: 'School Name', icon: '🏫' },
-                        { key: '{{teacher_name}}', label: 'Teacher Name', icon: '👨‍🏫' }
-                    ]
-                },
-                system: {
-                    containerId: 'systemVars',
-                    variables: [
-                        { key: '{{current_date}}', label: 'Current Date', icon: '📅' },
-                        { key: '{{current_time}}', label: 'Current Time', icon: '🕒' },
-                        { key: '{{timestamp}}', label: 'Timestamp', icon: '⏰' }
-                    ]
-                }
-            };
+            // Global variables storage
+            let allVariables = [];
+            let categorizedVariables = {};
+            let searchTimeout = null;
+            
+            // API base URL - use the ngrok external URL for the backend server
+            const API_BASE_URL = 'https://6063d731b6c8.ngrok-free.app';
             
             // Store plugin context
             let pluginContext = null;
@@ -165,28 +318,225 @@
                 console.log('Status:', message);
             }
             
+            // Fetch variables from API
+            async function loadVariables() {
+                try {
+                    updateStatus('Loading variables...');
+                    
+                    console.log('🔗 Fetching from:', `${API_BASE_URL}/api/variables/categories`);
+                    
+                    // Use correct fetch with proper headers for ngrok
+                    const response = await fetch(`${API_BASE_URL}/api/variables/categories`, {
+                        method: 'GET',
+                        headers: {
+                            'ngrok-skip-browser-warning': 'true',
+                            'Accept': 'application/json'
+                        },
+                        mode: 'cors'
+                    });
+                    
+                    console.log('📡 Response status:', response.status);
+                    console.log('📡 Response Content-Type:', response.headers.get('content-type'));
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        console.log('❌ Error response:', errorText);
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    // Check if response is actually JSON
+                    const contentType = response.headers.get('content-type');
+                    if (!contentType || !contentType.includes('application/json')) {
+                        const responseText = await response.text();
+                        console.log('❌ Got non-JSON response:', responseText.substring(0, 200));
+                        throw new Error('Response is not JSON: ' + contentType);
+                    }
+                    
+                    const data = await response.json();
+                    categorizedVariables = data.categories;
+                    
+                    // Flatten all variables for search
+                    allVariables = [];
+                    Object.values(categorizedVariables).forEach(categoryVars => {
+                        allVariables.push(...categoryVars);
+                    });
+                    
+                    console.log('📊 Loaded variables:', allVariables.length, 'total');
+                    console.log('📊 Categories:', Object.keys(categorizedVariables));
+                    
+                    return true;
+                } catch (error) {
+                    console.error('❌ Failed to load variables:', error);
+                    updateStatus('Using fallback variables (API failed)');
+                    
+                    // Fallback to hardcoded variables
+                    categorizedVariables = {
+                        student: [
+                            { key: '{{student_names}}', label: 'Student Names', icon: '👤', category: 'student' },
+                            { key: '{{student_class}}', label: 'Student Class', icon: '🎓', category: 'student' }
+                        ],
+                        document: [
+                            { key: '{{book_title}}', label: 'Book Title', icon: '📚', category: 'document' },
+                            { key: '{{school_name}}', label: 'School Name', icon: '🏫', category: 'document' }
+                        ],
+                        system: [
+                            { key: '{{current_date}}', label: 'Current Date', icon: '📅', category: 'system' },
+                            { key: '{{current_time}}', label: 'Current Time', icon: '🕒', category: 'system' }
+                        ]
+                    };
+                    
+                    allVariables = [];
+                    Object.values(categorizedVariables).forEach(categoryVars => {
+                        allVariables.push(...categoryVars);
+                    });
+                    
+                    return false;
+                }
+            }
+            
+            // Search suggestions functionality
+            async function showSearchSuggestions(query) {
+                const suggestionsContainer = document.getElementById('searchSuggestions');
+                
+                if (!query || query.length < 2) {
+                    suggestionsContainer.classList.remove('show');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/variables/suggestions?q=${encodeURIComponent(query)}`, {
+                        method: 'GET',
+                        headers: {
+                            'ngrok-skip-browser-warning': 'true',
+                            'Accept': 'application/json'
+                        },
+                        mode: 'cors'
+                    });
+                    
+                    if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+                    
+                    const contentType = response.headers.get('content-type');
+                    if (!contentType || !contentType.includes('application/json')) {
+                        throw new Error('Search response is not JSON');
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.suggestions.length === 0) {
+                        suggestionsContainer.classList.remove('show');
+                        return;
+                    }
+                    
+                    suggestionsContainer.innerHTML = data.suggestions.map(variable => `
+                        <div class="suggestion-item" data-variable='${JSON.stringify(variable)}'>
+                            <span class="suggestion-icon">${variable.icon}</span>
+                            <div class="suggestion-text">
+                                <div class="suggestion-key">${variable.key}</div>
+                                <div class="suggestion-label">${variable.label}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // Add click handlers to suggestions
+                    suggestionsContainer.querySelectorAll('.suggestion-item').forEach(item => {
+                        item.addEventListener('click', function() {
+                            const variable = JSON.parse(this.dataset.variable);
+                            insertVariable(variable);
+                            document.getElementById('searchInput').value = '';
+                            suggestionsContainer.classList.remove('show');
+                        });
+                    });
+                    
+                    suggestionsContainer.classList.add('show');
+                    
+                } catch (error) {
+                    console.error('Search suggestions failed:', error);
+                    suggestionsContainer.classList.remove('show');
+                }
+            }
+            
+            // Initialize category collapsing functionality
+            function initializeCategoryToggle() {
+                const categories = document.querySelectorAll('.category[data-category]');
+                
+                categories.forEach(categoryEl => {
+                    categoryEl.addEventListener('click', function() {
+                        const categoryName = this.dataset.category;
+                        const variableGrid = document.getElementById(categoryName + 'Vars');
+                        const toggle = this.querySelector('.category-toggle');
+                        
+                        if (variableGrid && toggle) {
+                            const isCollapsed = variableGrid.classList.contains('collapsed');
+                            
+                            if (isCollapsed) {
+                                // Expand
+                                variableGrid.classList.remove('collapsed');
+                                toggle.classList.remove('collapsed');
+                                toggle.textContent = '▼';
+                            } else {
+                                // Collapse
+                                variableGrid.classList.add('collapsed');
+                                toggle.classList.add('collapsed');
+                                toggle.textContent = '▶';
+                            }
+                        }
+                    });
+                });
+            }
+            
+            // Initialize search functionality
+            function initializeSearch() {
+                const searchInput = document.getElementById('searchInput');
+                const suggestionsContainer = document.getElementById('searchSuggestions');
+                
+                searchInput.addEventListener('input', function() {
+                    const query = this.value.trim();
+                    
+                    // Debounce search
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        showSearchSuggestions(query);
+                    }, 300);
+                });
+                
+                // Hide suggestions when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!searchInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                        suggestionsContainer.classList.remove('show');
+                    }
+                });
+                
+                // Handle keyboard navigation
+                searchInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        suggestionsContainer.classList.remove('show');
+                        this.blur();
+                    }
+                });
+            }
+            
             function insertVariable(variable) {
-                console.log('=== INSERTING VARIABLE - EXTERNAL PLUGIN MODE ===');
+                console.log('=== INSERTING VARIABLE - PANEL MODE ===');
                 console.log('Variable:', variable.key);
                 updateStatus(`Inserting: ${variable.label}...`);
                 
-                // Now as external plugin, we should have access to executeCommand
+                // Use the exact pattern from working symboltable internal plugin
                 try {
-                    // Create script using exact pattern from working external plugins
+                    // Create script using exact pattern from symboltable plugin
                     var sScript = "var oDocument = Api.GetDocument();";
                     sScript += "var oParagraph = Api.CreateParagraph();";
                     sScript += "oParagraph.AddText('" + variable.key + "');";
                     sScript += "oDocument.InsertContent([oParagraph]);";
                     
-                    console.log('🔄 Using executeCommand as external plugin');
+                    console.log('🔄 Using executeCommand pattern from symboltable (internal plugin)');
                     console.log('📝 Script to execute:', sScript);
                     console.log('🔍 Available methods:', Object.keys(window.Asc.plugin));
                     
-                    // Set recalculate flag like working plugins do
+                    // Set recalculate flag like symboltable does
                     window.Asc.plugin.info = window.Asc.plugin.info || {};
                     window.Asc.plugin.info.recalculate = true;
                     
-                    // Use executeCommand pattern from working external plugins
+                    // Use executeCommand pattern from working symboltable internal plugin
                     window.Asc.plugin.executeCommand("command", sScript);
                     
                     console.log('✅ executeCommand called successfully');
@@ -216,35 +566,90 @@
             }
             
             function renderVariables() {
-                console.log('Rendering variables UI');
+                console.log('Rendering variables UI from database');
                 
-                Object.values(VARIABLE_CATEGORIES).forEach(category => {
-                    const container = document.getElementById(category.containerId);
-                    if (!container) {
-                        console.error(`Container not found: ${category.containerId}`);
+                const categoryContainers = {
+                    student: 'studentVars',
+                    document: 'documentVars', 
+                    system: 'systemVars',
+                    contact: 'contactVars',
+                    financial: 'financialVars'
+                };
+                
+                const categoryCounters = {
+                    student: 'studentCount',
+                    document: 'documentCount',
+                    system: 'systemCount',
+                    contact: 'contactCount',
+                    financial: 'financialCount'
+                };
+                
+                // Clear all containers first
+                Object.values(categoryContainers).forEach(containerId => {
+                    const container = document.getElementById(containerId);
+                    if (container) {
+                        container.innerHTML = '';
+                    }
+                });
+                
+                // Render variables by category
+                Object.entries(categorizedVariables).forEach(([categoryName, variables]) => {
+                    const containerId = categoryContainers[categoryName];
+                    const counterId = categoryCounters[categoryName];
+                    
+                    if (!containerId) {
+                        console.warn(`No container found for category: ${categoryName}`);
                         return;
                     }
                     
-                    container.innerHTML = '';
+                    const container = document.getElementById(containerId);
+                    const counter = document.getElementById(counterId);
                     
-                    category.variables.forEach(variable => {
+                    if (!container) {
+                        console.error(`Container element not found: ${containerId}`);
+                        return;
+                    }
+                    
+                    // Update category count
+                    if (counter) {
+                        counter.textContent = variables.length;
+                    }
+                    
+                    // Render variable buttons
+                    variables.forEach(variable => {
                         const button = createVariableButton(variable);
                         container.appendChild(button);
                     });
+                    
+                    console.log(`✅ Rendered ${variables.length} variables for ${categoryName}`);
                 });
                 
-                updateStatus('Ready to insert variables', true);
+                updateStatus(`Ready! ${allVariables.length} variables loaded`, true);
                 console.log('✅ Variables UI rendered successfully');
             }
             
             // OnlyOffice plugin lifecycle - Use the exact pattern from working example
-            window.Asc.plugin.init = function() {
+            window.Asc.plugin.init = async function() {
                 console.log('=== ONLYOFFICE PLUGIN INIT ===');
                 console.log('Plugin context (this):', this);
                 console.log('Available methods:', Object.keys(this));
                 
                 // Store the plugin context
                 pluginContext = this;
+                
+                // Initialize search functionality
+                initializeSearch();
+                
+                // Initialize category toggle functionality
+                initializeCategoryToggle();
+                
+                // Load variables from database
+                const loaded = await loadVariables();
+                if (loaded) {
+                    console.log('✅ Variables loaded from database');
+                } else {
+                    console.log('⚠️ Using fallback variables');
+                }
                 
                 // Initialize UI
                 renderVariables();
@@ -279,8 +684,13 @@
             
             
             window.Asc.plugin.button = function(id) {
+                // Handle button clicks - use same pattern as symboltable
                 if (id === -1) {
-                    this.executeCommand("close", "");
+                    this.executeCommand('close', '');
+                } else if (id === 0) {
+                    // Primary button (Insert) clicked - for panels, this doesn't auto-insert
+                    // Users click individual variable buttons to insert
+                    console.log('Insert button clicked - select variables to insert');
                 }
             };
             
